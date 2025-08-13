@@ -9,72 +9,69 @@ PostModel postModelFromJson(String str) => PostModel.fromJson(json.decode(str));
 String postModelToJson(PostModel data) => json.encode(data.toJson());
 
 class PostModel {
-  bool? success;
-  List<Data>? data;
-  String? message;
+    List<DataPost>? data;
+    String? message;
+    bool? success;
 
-  PostModel({
-    this.success,
-    this.data,
-    this.message,
-  });
-
-  factory PostModel.fromJson(Map<String, dynamic> json) => PostModel(
-        success: json["success"],
-        data: json["data"] == null
-            ? []
-            : List<Data>.from(json["data"].map((x) => Data.fromJson(x))),
-        message: json["message"],
-      );
-
-  Map<String, dynamic> toJson() => {
-        "success": success,
-        "data": data?.map((x) => x.toJson()).toList(),
-        "message": message,
-      };
-}
-
-
-class Data {
-    String? title;
-    String? slug;
-    String? content;
-    String? status;
-    String? photo;
-    DateTime? updatedAt;
-    DateTime? createdAt;
-    int? id;
-
-    Data({
-        this.title,
-        this.slug,
-        this.content,
-        this.status,
-        this.photo,
-        this.updatedAt,
-        this.createdAt,
-        this.id,
+    PostModel({
+        this.data,
+        this.message,
+        this.success,
     });
 
-    factory Data.fromJson(Map<String, dynamic> json) => Data(
-        title: json["title"],
-        slug: json["slug"],
-        content: json["content"],
-        status: json["status"],
-        photo: json["photo"],
-        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
-        id: json["id"],
+    factory PostModel.fromJson(Map<String, dynamic> json) => PostModel(
+        data: json["data"] == null ? [] : List<DataPost>.from(json["data"]!.map((x) => DataPost.fromJson(x))),
+        message: json["message"],
+        success: json["success"],
     );
 
     Map<String, dynamic> toJson() => {
+        "data": data == null ? [] : List<dynamic>.from(data!.map((x) => x.toJson())),
+        "message": message,
+        "success": success,
+    };
+}
+
+class DataPost {
+    int? id;
+    String? title;
+    String? content;
+    String? slug;
+    int? status;
+    String? photo;
+    DateTime? createdAt;
+    DateTime? updatedAt;
+
+    DataPost({
+        this.id,
+        this.title,
+        this.content,
+        this.slug,
+        this.status,
+        this.photo,
+        this.createdAt,
+        this.updatedAt,
+    });
+
+    factory DataPost.fromJson(Map<String, dynamic> json) => DataPost(
+        id: json["id"],
+        title: json["title"],
+        content: json["content"],
+        slug: json["slug"],
+        status: json["status"],
+        photo: json["photo"],
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
         "title": title,
-        "slug": slug,
         "content": content,
+        "slug": slug,
         "status": status,
         "photo": photo,
-        "updated_at": updatedAt?.toIso8601String(),
         "created_at": createdAt?.toIso8601String(),
-        "id": id,
+        "updated_at": updatedAt?.toIso8601String(),
     };
 }

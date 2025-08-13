@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mini_apps/pages/home_screen.dart';
+import 'package:mini_apps/pages/posts/create_post_screen.dart';
 import 'package:mini_apps/pages/posts/list_posts_screen.dart';
 import 'package:mini_apps/pages/profile_screen.dart';
 
@@ -16,7 +17,10 @@ class _MenuScreenState extends State<MenuScreen> {
   final List<Widget> _pages = [
     const HomeScreen(),
     const ListPostScreen(),
-    const ProfileScreen(),
+ 
+    
+       const ProfileScreen(),
+
   ];
 
   @override
@@ -63,10 +67,12 @@ class _MenuScreenState extends State<MenuScreen> {
                 icon: Icon(Icons.ac_unit),
                 label: 'Posts',
               ),
+              
               BottomNavigationBarItem(
                 icon: Icon(Icons.person_outline),
                 label: 'Profile',
               ),
+              
             ],
           ),
         ),

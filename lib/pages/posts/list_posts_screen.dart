@@ -2,8 +2,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:mini_apps/models/post_model.dart';
+import 'package:mini_apps/pages/posts/create_post_screen.dart';
+import 'package:mini_apps/pages/posts/detail_post_screen.dart';
 import 'package:mini_apps/services/post_service.dart';
-
 
 class ListPostScreen extends StatefulWidget {
   const ListPostScreen({super.key});
@@ -13,12 +14,12 @@ class ListPostScreen extends StatefulWidget {
 }
 
 class _ListPostScreenState extends State<ListPostScreen> {
-  late Future<List<PostModel>> _futurePosts;
+  late Future<PostModel> _futurePosts;
 
   @override
   void initState() {
     super.initState();
-   _futurePosts = PostService.listPosts();
+    _futurePosts = PostService.listPosts();
   }
 
   void _refreshPosts() {
@@ -46,24 +47,24 @@ class _ListPostScreenState extends State<ListPostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+return Scaffold(
       appBar: AppBar(
         title: const Text('My Posts'),
         actions: [
-          // IconButton(onPressed: _refreshPosts, icon: const Icon(Icons.refresh)),
-          // IconButton(
-          //   onPressed: () async {
-          //     final result = await Navigator.push(
-          //       context,
-          //       MaterialPageRoute(builder: (_) => const CreatePostScreen()),
-          //     );
-          //     if (result == true) _refreshPosts();
-          //   },
-          //   icon: const Icon(Icons.add),
-          // ),
-        ],
-      ),
-      body: FutureBuilder<List<PostModel>>(
+          IconButton(onPressed: _refreshPosts, icon: const Icon(Icons.refresh)),
+          IconButton(
+            onPressed: () async {
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CreatePostScreen()),
+              );
+              if (result == true) _refreshPosts();
+            },
+            icon: const Icon(Icons.add),
+          ),
+      ],
+     ),
+      body: FutureBuilder<PostModel>(
         future: _futurePosts,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -73,9 +74,9 @@ class _ListPostScreenState extends State<ListPostScreen> {
             return Center(child: Text('Error: ${snapshot.error}'));
           }
 
-          final posts = snapshot.data ?? [];
+          final posts = snapshot.data?.data ?? [];
           if (posts.isEmpty) {
-            return const Center(child: Text('No post found'));
+            return const Center(child: Text('No posts found'));
           }
 
           return ListView.builder(
@@ -85,15 +86,15 @@ class _ListPostScreenState extends State<ListPostScreen> {
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: ListTile(
-                  // onTap: () async {
-                  //   final result = await Navigator.push(
-                  //     context,
-                  //     MaterialPageRoute(
-                  //       builder: (_) => PostDetailScreen(post: post),
-                  //     ),
-                  //   );
-                  //   if (result == true) _refreshPosts();
-                  // },
+                  onTap: () async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PostDetailScreen(post: post),
+                      ),
+                    );
+                    if (result == true) _refreshPosts();
+                  },
                   leading: post.photo != null && post.photo!.isNotEmpty
                       ? Image.network(
                           'http://127.0.0.1:8000/storage/${post.photo!}',

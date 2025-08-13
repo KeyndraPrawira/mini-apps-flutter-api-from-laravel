@@ -46,17 +46,42 @@ class AuthService {
   }
 
   Future<Map<String, dynamic>?> getProfile() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token');
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  final token = prefs.getString('token');
+
+  if (token == null) {
+    print('Token kosong, user belum login');
+    return null;
+  }
+
+  try {
     final response = await http.get(
       Uri.parse('$baseUrl/user'),
-      headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
     );
+
+    print('Status: ${response.statusCode}');
+    print('Body: ${response.body}');
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
+    } else if (response.statusCode == 401) {
+      // Token invalid/expired → auto logout
+      await prefs.remove('token');
+      print('Token invalid, user di-logout');
+      return null;
     } else {
+      print('Gagal ambil profil, status: ${response.statusCode}');
       return null;
     }
+  } catch (e) {
+    print('Error saat getProfile: $e');
+    return null;
   }
+}
+
+  
 }

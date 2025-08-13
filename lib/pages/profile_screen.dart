@@ -10,6 +10,8 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic>? _user;
+  bool _isLoading = true;
+  String? _error;
 
   @override
   void initState() {
@@ -18,14 +20,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _loadProfile() async {
-    final user = await AuthService().getProfile();
-    setState(() => _user = user);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final user = await AuthService().getProfile();
+      if (user != null) {
+        setState(() {
+          _user = user;
+        });
+      } else {
+        setState(() {
+          _error = 'Gagal memuat profil, coba login ulang.';
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _error = 'Terjadi kesalahan: $e';
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_user == null) {
+    if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(_error!, style: const TextStyle(color: Colors.red)),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _loadProfile,
+              child: const Text("Coba Lagi"),
+            )
+          ],
+        ),
+      );
+    }
+
+    if (_user == null) {
+      return const Center(child: Text("Data profil tidak tersedia."));
     }
 
     return SingleChildScrollView(
@@ -33,69 +78,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            // Avatar
             CircleAvatar(
               radius: 50,
               backgroundColor: Colors.blue.shade100,
-              child: Icon(Icons.person, size: 60, color: Colors.blue),
+              child: const Icon(Icons.person, size: 60, color: Colors.blue),
             ),
             const SizedBox(height: 16),
-
-            // Username
             Text(
               _user!['name'],
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             Text(_user!['email'], style: TextStyle(color: Colors.grey[600])),
             const SizedBox(height: 30),
-
-            // Info Card
             Card(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
               elevation: 4,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Column(
                   children: [
                     _infoTile("Email", _user!['email']),
                     const Divider(),
-                    _infoTile(
-                      "Tanggal Daftar",
-                      _user!['created_at'].substring(0, 10),
-                    ),
+                    _infoTile("Tanggal Daftar", _user!['created_at'].substring(0, 10)),
                   ],
                 ),
               ),
             ),
-
             const SizedBox(height: 40),
-
-            // Logout Button
             ElevatedButton.icon(
               onPressed: () async {
                 await AuthService().logout();
-                Navigator.pushReplacementNamed(
-                  context,
-                  '/',
-                ); 
+                Navigator.pushReplacementNamed(context, '/');
               },
-              icon: Icon(Icons.logout),
-              label: Text("Logout"),
+              icon: const Icon(Icons.logout),
+              label: const Text("Logout"),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ],
@@ -108,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: TextStyle(fontWeight: FontWeight.w500)),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
         Text(value),
       ],
     );
