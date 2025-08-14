@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mini_apps/pages/home_screen.dart';
+import 'package:mini_apps/pages/content/home_screen.dart';
 import 'package:mini_apps/pages/posts/create_post_screen.dart';
 import 'package:mini_apps/pages/posts/list_posts_screen.dart';
 import 'package:mini_apps/pages/profile_screen.dart';
